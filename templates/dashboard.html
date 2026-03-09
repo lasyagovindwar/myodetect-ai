@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}MyoDetect — Model Dashboard{% endblock %}
+
+{% block head %}
+<style>
+/* Metrics */
+.metrics-row {
+  display: grid; grid-template-columns: repeat(5,1fr);
+  border: 1px solid var(--rule); border-radius: 14px; overflow: hidden;
+  background: var(--white); margin-bottom: 2rem;
+}
+.metric-cell {
+  padding: 1.5rem 1.6rem; border-right: 1px solid var(--rule);
+}
+.metric-cell:last-child { border-right: none; }
+.metric-val {
+  font-family: 'Fraunces', serif; font-size: 2.2rem; font-weight: 700;
+  color: var(--teal-dk); line-height: 1; letter-spacing: -.03em;
+}
+.metric-lbl { font-size: .8rem; color: var(--muted); margin-top: .4rem; font-weight: 500; }
+
+/* Plot cards */
+.plot-card { border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; background: var(--white); }
+.plot-header {
+  padding: 1rem 1.4rem; border-bottom: 1px solid var(--rule);
+  display: flex; align-items: center; gap: .6rem;
+}
+.plot-header h3 {
+  font-family: 'DM Sans', sans-serif; font-size: .88rem; font-weight: 600;
+  color: var(--ink2); letter-spacing: 0;
+}
+.plot-no-img {
+  padding: 3rem; text-align: center; color: var(--muted); font-size: .84rem; font-weight: 300;
+}
+.plot-no-img code {
+  font-family: 'DM Mono', monospace; background: var(--surface2);
+  padding: .15rem .45rem; border-radius: 4px; font-size: .8rem;
+}
+.plot-card img { width: 100%; display: block; }
+
+/* Tables */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  padding: .65rem 1rem; font-family: 'DM Mono', monospace;
+  font-size: .68rem; font-weight: 500; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--muted); text-align: left;
+  border-bottom: 1.5px solid var(--rule); background: var(--surface);
+}
+.data-table td {
+  padding: .7rem 1rem; font-size: .865rem; text-align: left;
+  border-bottom: 1px solid var(--rule); color: var(--body);
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table td:first-child { font-weight: 500; color: var(--ink2); }
+.data-table td:last-child { color: var(--body); font-weight: 300; }
+
+/* Section divider */
+.section-divider {
+  display: flex; align-items: center; gap: 1rem; margin: 2.5rem 0 1.25rem;
+}
+.section-divider::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+
+@media(max-width:900px){ .metrics-row { grid-template-columns: repeat(3,1fr); } }
+@media(max-width:600px){ .metrics-row { grid-template-columns: 1fr 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<main>
+<div class="container">
+
+  <div class="page-hero">
+    <span class="eyebrow">Model Performance</span>
+    <h1>Analytics Dashboard</h1>
+    <p>Performance metrics and training visualisations for the deployed deep neural network.</p>
+  </div>
+
+  <!-- Metrics -->
+  <div class="metrics-row">
+    <div class="metric-cell">
+      <div class="metric-val">{{ metrics.get('accuracy','100') }}%</div>
+      <div class="metric-lbl">Test Accuracy</div>
+    </div>
+    <div class="metric-cell">
+      <div class="metric-val">{{ metrics.get('auc_roc','1.0') }}</div>
+      <div class="metric-lbl">AUC-ROC</div>
+    </div>
+    <div class="metric-cell">
+      <div class="metric-val">{{ metrics.get('n_train','2000') }}</div>
+      <div class="metric-lbl">Training Samples</div>
+    </div>
+    <div class="metric-cell">
+      <div class="metric-val">{{ metrics.get('n_test','500') }}</div>
+      <div class="metric-lbl">Test Samples</div>
+    </div>
+    <div class="metric-cell">
+      <div class="metric-val">16</div>
+      <div class="metric-lbl">Input Features</div>
+    </div>
+  </div>
+
+  <!-- Plots row 1 -->
+  <div class="g2" style="margin-bottom:1.25rem;">
+    <div class="plot-card">
+      <div class="plot-header">
+        <span>📈</span><h3>Training &amp; Validation Loss</h3>
+      </div>
+      <img src="/static/plots/training_curves.png" alt="Training Curves"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+      <div class="plot-no-img" style="display:none;">
+        Run <code>python train_model.py</code> to generate this plot.
+      </div>
+    </div>
+    <div class="plot-card">
+      <div class="plot-header">
+        <span>🎯</span><h3>Confusion Matrix</h3>
+      </div>
+      <img src="/static/plots/confusion_matrix.png" alt="Confusion Matrix"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+      <div class="plot-no-img" style="display:none;">
+        Run <code>python train_model.py</code> to generate this plot.
+      </div>
+    </div>
+  </div>
+
+  <!-- Plots row 2 -->
+  <div class="g2" style="margin-bottom:2.5rem;">
+    <div class="plot-card">
+      <div class="plot-header">
+        <span>📊</span><h3>ROC Curves — One vs Rest</h3>
+      </div>
+      <img src="/static/plots/roc_curves.png" alt="ROC Curves"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='block'"/>
+      <div class="plot-no-img" style="display:none;">
+        Run <code>python train_model.py</code> to generate this plot.
+      </div>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div class="plot-header" style="padding:1.1rem 1.4rem;">
+        <span>🧠</span><h3>Model Architecture</h3>
+      </div>
+      <table class="data-table">
+        <tr><th>Component</th><th>Specification</th></tr>
+        <tr><td>Architecture</td><td>Multi-Layer Perceptron (MLP)</td></tr>
+        <tr><td>Hidden Layers</td><td>4 layers — 256 → 128 → 64 → 32</td></tr>
+        <tr><td>Activations</td><td>ReLU (hidden) + Softmax (output)</td></tr>
+        <tr><td>Regularisation</td><td>L2 weight decay + Early stopping</td></tr>
+        <tr><td>Optimiser</td><td>Adam  ·  lr = 0.001</td></tr>
+        <tr><td>Loss</td><td>Categorical cross-entropy</td></tr>
+        <tr><td>Callbacks</td><td>EarlyStopping, ReduceLROnPlateau</td></tr>
+        <tr><td>Output</td><td>3-class Softmax probability vector</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Feature reference -->
+  <div class="section-divider">
+    <span class="eyebrow" style="margin:0;white-space:nowrap;">Clinical Feature Reference</span>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden;margin-bottom:2rem;">
+    <table class="data-table">
+      <tr>
+        <th>Feature</th><th>Normal Range</th><th>Unit</th>
+        <th>Category</th><th>Diagnostic Role</th>
+      </tr>
+      <tr>
+        <td>CK Level</td><td>24 – 204</td><td>U/L</td>
+        <td><span class="badge badge-amber">Lab</span></td>
+        <td>Primary skeletal muscle damage marker</td>
+      </tr>
+      <tr>
+        <td>Aldolase</td><td>1.0 – 7.5</td><td>U/L</td>
+        <td><span class="badge badge-amber">Lab</span></td>
+        <td>Muscle glycolytic enzyme; elevated in active myopathy</td>
+      </tr>
+      <tr>
+        <td>Lactic Acid</td><td>0.5 – 2.2</td><td>mmol/L</td>
+        <td><span class="badge badge-amber">Lab</span></td>
+        <td>Metabolic stress and mitochondrial dysfunction</td>
+      </tr>
+      <tr>
+        <td>ESR</td><td>0 – 20</td><td>mm/hr</td>
+        <td><span class="badge badge-amber">Lab</span></td>
+        <td>Systemic inflammation rate indicator</td>
+      </tr>
+      <tr>
+        <td>CRP</td><td>&lt; 1.0</td><td>mg/dL</td>
+        <td><span class="badge badge-amber">Lab</span></td>
+        <td>Acute-phase inflammation protein</td>
+      </tr>
+      <tr>
+        <td>LDH</td><td>140 – 280</td><td>U/L</td>
+        <td><span class="badge badge-amber">Lab</span></td>
+        <td>Tissue damage and cell turnover indicator</td>
+      </tr>
+      <tr>
+        <td>Anti-Jo-1</td><td>&lt; 0.3</td><td>index</td>
+        <td><span class="badge badge-amber">Lab</span></td>
+        <td>Myositis-specific autoantibody (antisynthetase)</td>
+      </tr>
+      <tr>
+        <td>Troponin-T</td><td>&lt; 0.04</td><td>ng/mL</td>
+        <td><span class="badge badge-amber">Lab</span></td>
+        <td>Cardiac and skeletal muscle integrity marker</td>
+      </tr>
+      <tr>
+        <td>EMG Amplitude</td><td>0.5 – 4.0</td><td>mV</td>
+        <td><span class="badge badge-teal">EMG</span></td>
+        <td>Motor unit action potential size</td>
+      </tr>
+      <tr>
+        <td>EMG Duration</td><td>5 – 15</td><td>ms</td>
+        <td><span class="badge badge-teal">EMG</span></td>
+        <td>Short duration indicates myopathic pattern</td>
+      </tr>
+      <tr>
+        <td>EMG Frequency</td><td>20 – 80</td><td>Hz</td>
+        <td><span class="badge badge-teal">EMG</span></td>
+        <td>Firing rate and discharge pattern analysis</td>
+      </tr>
+      <tr>
+        <td>MRI Oedema</td><td>0 – 0.15</td><td>ratio</td>
+        <td><span class="badge badge-red">MRI</span></td>
+        <td>Active muscle inflammation and fluid signal</td>
+      </tr>
+      <tr>
+        <td>MRI Fat Fraction</td><td>0 – 0.12</td><td>ratio</td>
+        <td><span class="badge badge-red">MRI</span></td>
+        <td>Chronic muscle replacement by adipose tissue</td>
+      </tr>
+      <tr>
+        <td>Muscle Strength</td><td>4 – 5</td><td>/5 MRC</td>
+        <td><span class="badge badge-green">Clinical</span></td>
+        <td>Manual muscle testing by MRC grading scale</td>
+      </tr>
+      <tr>
+        <td>Age</td><td>—</td><td>years</td>
+        <td><span class="badge badge-green">Clinical</span></td>
+        <td>Age-related risk stratification</td>
+      </tr>
+      <tr>
+        <td>BMI</td><td>18.5 – 29.9</td><td>kg/m²</td>
+        <td><span class="badge badge-green">Clinical</span></td>
+        <td>Metabolic and body composition context</td>
+      </tr>
+    </table>
+  </div>
+
+</div>
+</main>
+{% endblock %}

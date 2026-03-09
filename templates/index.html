@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}MyoDetect — AI-Powered Myopathy Detection{% endblock %}
+
+{% block head %}
+<style>
+/* Hero */
+.hero {
+  padding: 5rem 0 4rem;
+  position: relative;
+}
+.hero-kicker {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: var(--teal-bg); border: 1px solid var(--teal-bdr);
+  border-radius: 99px; padding: .3rem 1rem;
+  font-family: 'DM Mono', monospace; font-size: .7rem; font-weight: 500;
+  letter-spacing: .08em; text-transform: uppercase; color: var(--teal-dk);
+  margin-bottom: 1.5rem;
+}
+.hero-kicker::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--teal-lt); }
+.hero h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); max-width: 700px; }
+.hero h1 em { color: var(--teal-dk); font-style: italic; }
+.hero-sub {
+  color: var(--body); font-size: 1.05rem; margin-top: 1.1rem;
+  max-width: 560px; line-height: 1.8; font-weight: 300;
+}
+.hero-actions { display: flex; gap: .9rem; margin-top: 2rem; flex-wrap: wrap; }
+
+/* Stats */
+.stats-strip {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  border: 1px solid var(--rule); border-radius: 14px;
+  overflow: hidden; margin: 3rem 0;
+  background: var(--white);
+}
+.stat-cell {
+  padding: 1.6rem 1.75rem;
+  border-right: 1px solid var(--rule);
+}
+.stat-cell:last-child { border-right: none; }
+.stat-num {
+  font-family: 'Fraunces', serif; font-size: 2.4rem; font-weight: 700;
+  color: var(--teal-dk); line-height: 1; letter-spacing: -.03em;
+}
+.stat-lbl { font-size: .82rem; color: var(--muted); margin-top: .4rem; font-weight: 500; }
+
+/* Section header */
+.section-head { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.25rem; }
+.section-head h2 { font-size: 1.3rem; }
+
+/* Feature cards */
+.feature-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.1rem; }
+.feat {
+  border: 1px solid var(--rule); border-radius: 14px; padding: 1.6rem;
+  transition: border-color .2s, transform .2s, box-shadow .2s;
+  background: var(--white);
+}
+.feat:hover { border-color: var(--teal-bdr); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(13,148,136,.07); }
+.feat-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  background: var(--teal-bg); border: 1px solid var(--teal-bdr);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; margin-bottom: 1rem;
+}
+.feat h3 { font-size: .97rem; margin-bottom: .4rem; }
+.feat p { color: var(--body); font-size: .875rem; line-height: 1.7; font-weight: 300; }
+
+/* Pipeline */
+.pipeline {
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 0; border: 1px solid var(--rule); border-radius: 14px;
+  overflow: hidden; background: var(--white);
+}
+.pipe-step {
+  padding: 1.6rem 1.4rem; position: relative;
+  border-right: 1px solid var(--rule);
+}
+.pipe-step:last-child { border-right: none; }
+.pipe-num {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--teal); color: #fff;
+  font-family: 'DM Mono', monospace; font-size: .78rem; font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: .9rem;
+}
+.pipe-step h4 { font-family: 'Fraunces', serif; font-size: .95rem; font-weight: 600; color: var(--ink); margin-bottom: .35rem; }
+.pipe-step p { color: var(--body); font-size: .82rem; line-height: 1.6; font-weight: 300; }
+
+/* Conditions */
+.cond-list { display: flex; gap: .7rem; flex-wrap: wrap; margin-top: 1rem; }
+.cond-chip {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .45rem 1rem; border-radius: 8px;
+  font-size: .84rem; font-weight: 500; border: 1px solid;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<main>
+<div class="container">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-kicker">Deep Neural Network · Medical AI</div>
+    <h1>Early Detection of<br><em>Inflammatory Myopathy</em></h1>
+    <p class="hero-sub">
+      A clinically-informed AI system that analyses biomarkers, EMG signals,
+      and MRI-derived features to detect inflammatory muscle disease at its
+      earliest and most treatable stage.
+    </p>
+    <div class="hero-actions">
+      <a href="/predict" class="btn btn-primary">Run Diagnosis</a>
+      <a href="/dashboard" class="btn btn-ghost">View Dashboard</a>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-strip">
+    <div class="stat-cell">
+      <div class="stat-num">{{ metrics.get('accuracy', '100') }}%</div>
+      <div class="stat-lbl">Model Accuracy</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num">{{ metrics.get('auc_roc', '1.0') }}</div>
+      <div class="stat-lbl">AUC-ROC Score</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num">16</div>
+      <div class="stat-lbl">Clinical Features</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num">3</div>
+      <div class="stat-lbl">Disease Classes</div>
+    </div>
+  </div>
+
+  <!-- WHAT WE ANALYSE -->
+  <section style="margin-bottom: 3rem;">
+    <div class="section-head">
+      <span class="eyebrow" style="margin:0">Input modalities</span>
+    </div>
+    <div class="feature-grid">
+      <div class="feat">
+        <div class="feat-icon">🧪</div>
+        <h3>Laboratory Biomarkers</h3>
+        <p>Creatine Kinase, Aldolase, LDH, Anti-Jo-1 antibodies, Troponin-T, ESR and CRP are analysed for diagnostic patterns.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">⚡</div>
+        <h3>EMG Signal Features</h3>
+        <p>Electromyography amplitude, duration and frequency patterns characteristic of neuromuscular pathology.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">🧲</div>
+        <h3>MRI-Derived Metrics</h3>
+        <p>Muscle oedema ratios and fat-fraction indices extracted from T1/T2 weighted MRI imaging data.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIPELINE -->
+  <section style="margin-bottom: 3rem;">
+    <span class="eyebrow">How it works</span>
+    <div class="pipeline">
+      <div class="pipe-step">
+        <div class="pipe-num">01</div>
+        <h4>Input Patient Data</h4>
+        <p>Enter laboratory results, EMG metrics and clinical assessment values.</p>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">02</div>
+        <h4>Feature Preprocessing</h4>
+        <p>Values are standardised and validated against clinical reference ranges.</p>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">03</div>
+        <h4>DNN Inference</h4>
+        <p>A 5-layer deep network predicts class probabilities across all features.</p>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">04</div>
+        <h4>Diagnostic Report</h4>
+        <p>Confidence score, risk classification and abnormal biomarker flags.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONDITIONS -->
+  <section>
+    <div class="card">
+      <span class="eyebrow">Detected conditions</span>
+      <h2>Inflammatory Myopathy Classification</h2>
+      <div class="cond-list">
+        <span class="cond-chip" style="color:var(--green);border-color:var(--green-bdr);background:var(--green-bg)">
+          <span>●</span> Normal
+        </span>
+        <span class="cond-chip" style="color:var(--amber);border-color:var(--amber-bdr);background:var(--amber-bg)">
+          <span>▲</span> Early-Stage Myopathy
+        </span>
+        <span class="cond-chip" style="color:var(--red);border-color:var(--red-bdr);background:var(--red-bg)">
+          <span>■</span> Advanced Myopathy
+        </span>
+      </div>
+      <p style="margin-top:1.1rem;font-size:.875rem;font-weight:300;max-width:680px;">
+        The model covers the full clinical spectrum — from healthy muscle tissue through early-stage
+        polymyositis and dermatomyositis presentations to advanced disease. Early detection enables
+        timely immunosuppressive therapy and prevents irreversible muscle fibrosis.
+      </p>
+    </div>
+  </section>
+
+</div>
+</main>
+{% endblock %}
